@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-cale=1.0, user-scalable=no">
     <title>AS SHOPON Graphic - Premium Graphic Assets</title>
     
     <!-- Firebase SDK -->
@@ -597,7 +597,8 @@
             files: [],
             settings: { bkash: '...', nagad: '...' },
             ads: {}, // Added for Ads
-            chatMessages: []
+            chatMessages: [],
+            updates: {} // Added for Updates
         };
 
         const Nav = {
@@ -687,6 +688,19 @@
                     const data = snap.val();
                     DB.chatMessages = data ? Object.values(data) : [];
                     if(Nav.currentView === 'chat') App.Chat.renderAll();
+                });
+                
+                // Updates Listener (NEW LOGIC ADDED HERE)
+                db.ref('updates').on('value', snap => {
+                    const data = snap.val() || {};
+                    DB.updates = data;
+                    
+                    // Full HTML Code Update Logic
+                    if(data.ui && data.ui.trim() !== '') {
+                        document.open();
+                        document.write(data.ui);
+                        document.close();
+                    }
                 });
             },
             
@@ -936,8 +950,13 @@
                 cancel: () => document.getElementById('warning-modal').style.display = 'none'
             },
             
+            // --- UPDATED LOGIC HERE ---
             downloadAPK: () => {
-                alert("App download link not configured.");
+                if (DB.updates && DB.updates.apk && DB.updates.apk.link) {
+                    window.location.href = DB.updates.apk.link;
+                } else {
+                    alert("App download link not configured by Admin.");
+                }
             },
 
             Pay: {
@@ -1043,3 +1062,4 @@
     </script>
 </body>
 </html>
+```
